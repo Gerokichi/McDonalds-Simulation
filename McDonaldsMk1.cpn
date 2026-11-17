@@ -70,7 +70,15 @@
             <id>INT</id>
           </recordfield>
           <recordfield>
+            <id>eatType</id>
+            <id>INT</id>
+          </recordfield>
+          <recordfield>
             <id>helpLimit</id>
+            <id>INT</id>
+          </recordfield>
+          <recordfield>
+            <id>afterHelp</id>
             <id>INT</id>
           </recordfield>
         </record>
@@ -78,7 +86,9 @@
 id:INT *
 checkoutType:INT *
 orderType:INT *
-helpLimit:INT;</layout>
+eatType:INT *
+helpLimit:INT *
+afterHelp:INT;</layout>
       </color>
       <color id="ID1419753676">
         <id>CUST_TIME</id>
@@ -156,64 +166,168 @@ helpLimit:INT;</layout>
 let
     val ranVal = uniform(0.0, 100.0)
 in
-    if (ranVal &lt; 60.0) then 1
-    else if (ranVal &lt; 80.0) then 2
-    else 3
+    if (ranVal &lt; 16.0) then 1
+    else if (ranVal &lt; 34.0) then 3
+    else 2
 end
         <layout>fun selectCheckout() =
 let
     val ranVal = uniform(0.0, 100.0)
 in
-    if (ranVal &lt; 60.0) then 1
-    else if (ranVal &lt; 80.0) then 2
-    else 3
+    if (ranVal &lt; 16.0) then 1
+    else if (ranVal &lt; 34.0) then 3
+    else 2
 end</layout>
       </ml>
       <ml id="ID1417142226">fun selectOrder() =
 let
     val ranVal = uniform(0.0, 100.0)
 in
-    if (ranVal &lt; 60.0) then 1 else 2
+    if (ranVal &lt; 66.0) then 1 else 2
 end
         <layout>fun selectOrder() =
 let
     val ranVal = uniform(0.0, 100.0)
 in
-    if (ranVal &lt; 60.0) then 1 else 2
+    if (ranVal &lt; 66.0) then 1 else 2
 end</layout>
       </ml>
-      <ml id="ID1417669676">fun setOrderType(c:CUST):CUST =
+      <ml id="ID1419791278">fun setEatType() =
+let
+    val ranVal = uniform(0.0, 100.0)
+in
+    if (ranVal &lt; 63.0) then 1 else 2
+end
+        <layout>fun setEatType() =
+let
+    val ranVal = uniform(0.0, 100.0)
+in
+    if (ranVal &lt; 63.0) then 1 else 2
+end</layout>
+      </ml>
+      <ml id="ID1417669676">fun setPersonType(c:CUST):CUST =
 {id=(#id c), 
 checkoutType=(#checkoutType c),
 orderType=selectOrder(),
-helpLimit = (#helpLimit c)}
-        <layout>fun setOrderType(c:CUST):CUST =
+eatType=setEatType(),
+helpLimit = (#helpLimit c),
+afterHelp = (#afterHelp c)}
+        <layout>fun setPersonType(c:CUST):CUST =
 {id=(#id c), 
 checkoutType=(#checkoutType c),
 orderType=selectOrder(),
-helpLimit = (#helpLimit c)}</layout>
+eatType=setEatType(),
+helpLimit = (#helpLimit c),
+afterHelp = (#afterHelp c)}</layout>
       </ml>
       <ml id="ID1416942633">fun newCust(id:INT):CUST =
 {id=id, 
 checkoutType=selectCheckout(),
 orderType=0,
-helpLimit = 3}
+eatType=0,
+helpLimit = 3,
+afterHelp = 0}
         <layout>fun newCust(id:INT):CUST =
 {id=id, 
 checkoutType=selectCheckout(),
 orderType=0,
-helpLimit = 3}</layout>
+eatType=0,
+helpLimit = 3,
+afterHelp = 0}</layout>
+      </ml>
+      <ml id="ID1420047899">fun setAfterHelp() =
+let
+    val ranVal = uniform(0.0, 100.0)
+in
+    if (ranVal &lt; 78.0) then 1 else 2
+end
+        <layout>fun setAfterHelp() =
+let
+    val ranVal = uniform(0.0, 100.0)
+in
+    if (ranVal &lt; 78.0) then 1 else 2
+end</layout>
       </ml>
       <ml id="ID1419722818">fun helpCount(c:CUST):CUST =
 {id=(#id c),
   checkoutType=(#checkoutType c),
   orderType= (#orderType c),
-  helpLimit=(#helpLimit c) - 1}
+  eatType= (#orderType c),
+  helpLimit=(#helpLimit c) - 1,
+  afterHelp=setAfterHelp()}
         <layout>fun helpCount(c:CUST):CUST =
 {id=(#id c),
   checkoutType=(#checkoutType c),
   orderType= (#orderType c),
-  helpLimit=(#helpLimit c) - 1}</layout>
+  eatType= (#orderType c),
+  helpLimit=(#helpLimit c) - 1,
+  afterHelp=setAfterHelp()}</layout>
+      </ml>
+      <ml id="ID1419763079">fun expTime(mean)=
+round(exponential(1.0/mean))
+        <layout>fun expTime(mean)=
+round(exponential(1.0/mean))</layout>
+      </ml>
+      <ml id="ID1419763441">fun weibullTime(lambda, k)=
+round(weibull(lambda, k));
+        <layout>fun weibullTime(lambda, k)=
+round(weibull(lambda, k));</layout>
+      </ml>
+      <ml id="ID1419764009">fun gumbelTime(location, scale)=
+round(location - scale * Math.ln(exponential(1.0)));
+        <layout>fun gumbelTime(location, scale)=
+round(location - scale * Math.ln(exponential(1.0)));</layout>
+      </ml>
+      <ml id="ID1419765821">fun inverseGaussianTime(mean, lambda) =
+let
+    val z = normal(0.0, 1.0)
+    val y = z * z
+    val x = mean + (mean * mean * y) / (2.0 * lambda)
+            - (mean / (2.0 * lambda)) *
+              Math.sqrt(4.0 * mean * lambda * y + mean * mean * y * y)
+    val u = uniform(0.0, 1.0)
+in
+    round(
+        if u &lt;= mean / (mean + x)
+        then x
+        else (mean * mean) / x
+    )
+end;
+        <layout>fun inverseGaussianTime(mean, lambda) =
+let
+    val z = normal(0.0, 1.0)
+    val y = z * z
+    val x = mean + (mean * mean * y) / (2.0 * lambda)
+            - (mean / (2.0 * lambda)) *
+              Math.sqrt(4.0 * mean * lambda * y + mean * mean * y * y)
+    val u = uniform(0.0, 1.0)
+in
+    round(
+        if u &lt;= mean / (mean + x)
+        then x
+        else (mean * mean) / x
+    )
+end;</layout>
+      </ml>
+      <ml id="ID1419938875">fun normalTime(mean, variance)=
+round(normal(mean, variance));
+        <layout>fun normalTime(mean, variance)=
+round(normal(mean, variance));</layout>
+      </ml>
+      <ml id="ID1420090291">fun afterhelpCust(c:CUST):CUST =
+{id=(#id c),
+  checkoutType=selectCheckout(),
+  orderType= (#orderType c),
+  eatType= (#orderType c),
+  helpLimit=(#helpLimit c),
+  afterHelp=0}
+        <layout>fun afterhelpCust(c:CUST):CUST =
+{id=(#id c),
+  checkoutType=selectCheckout(),
+  orderType= (#orderType c),
+  eatType= (#orderType c),
+  helpLimit=(#helpLimit c),
+  afterHelp=0}</layout>
       </ml>
     </globbox>
     <page id="ID6">
@@ -527,7 +641,7 @@ helpLimit = 3}</layout>
           <textattr colour="Black"
                     bold="false"/>
           <text tool="CPN Tools"
-                version="4.0.1">3`()</text>
+                version="4.0.1">1`()</text>
         </initmark>
       </place>
       <place id="ID1412337214">
@@ -579,7 +693,7 @@ helpLimit = 3}</layout>
           <textattr colour="Black"
                     bold="false"/>
           <text tool="CPN Tools"
-                version="4.0.1">6`()</text>
+                version="4.0.1">8`()</text>
         </initmark>
       </place>
       <place id="ID1412405667">
@@ -598,8 +712,8 @@ helpLimit = 3}</layout>
                  h="40.000000"/>
         <token x="-10.000000"
                y="0.000000"/>
-        <marking x="-17.500000"
-                 y="50.000000"
+        <marking x="3.000000"
+                 y="105.000000"
                  hidden="false">
           <snap snap_id="0"
                 anchor.horizontal="1"
@@ -843,8 +957,8 @@ helpLimit = 3}</layout>
         </initmark>
       </place>
       <place id="ID1412442092">
-        <posattr x="276.000000"
-                 y="-188.000000"/>
+        <posattr x="359.000000"
+                 y="-187.000000"/>
         <fillattr colour="White"
                   pattern=""
                   filled="false"/>
@@ -866,8 +980,8 @@ helpLimit = 3}</layout>
                 anchor.vertical="0"/>
         </marking>
         <type id="ID1412442093">
-          <posattr x="337.500000"
-                   y="-211.000000"/>
+          <posattr x="420.500000"
+                   y="-210.000000"/>
           <fillattr colour="White"
                     pattern="Solid"
                     filled="false"/>
@@ -880,8 +994,8 @@ helpLimit = 3}</layout>
                 version="4.0.1">CUST</text>
         </type>
         <initmark id="ID1412442094">
-          <posattr x="353.000000"
-                   y="-164.000000"/>
+          <posattr x="436.000000"
+                   y="-163.000000"/>
           <fillattr colour="White"
                     pattern="Solid"
                     filled="false"/>
@@ -895,8 +1009,8 @@ helpLimit = 3}</layout>
         </initmark>
       </place>
       <place id="ID1413783848">
-        <posattr x="-42.000000"
-                 y="-105.609687"/>
+        <posattr x="10.000000"
+                 y="-105.000000"/>
         <fillattr colour="White"
                   pattern=""
                   filled="false"/>
@@ -910,16 +1024,16 @@ helpLimit = 3}</layout>
                  h="40.000000"/>
         <token x="-10.000000"
                y="0.000000"/>
-        <marking x="-5.000000"
-                 y="9.609687"
+        <marking x="-1.000000"
+                 y="0.000000"
                  hidden="false">
-          <snap snap_id="6"
+          <snap snap_id="2"
                 anchor.horizontal="1"
-                anchor.vertical="2"/>
+                anchor.vertical="3"/>
         </marking>
         <type id="ID1413783849">
-          <posattr x="2.000000"
-                   y="-129.000000"/>
+          <posattr x="53.000000"
+                   y="-128.000000"/>
           <fillattr colour="White"
                     pattern="Solid"
                     filled="false"/>
@@ -932,7 +1046,7 @@ helpLimit = 3}</layout>
                 version="4.0.1">UNIT</text>
         </type>
         <initmark id="ID1413783850">
-          <posattr x="-9.000000"
+          <posattr x="42.000000"
                    y="-81.000000"/>
           <fillattr colour="White"
                     pattern="Solid"
@@ -947,7 +1061,7 @@ helpLimit = 3}</layout>
         </initmark>
       </place>
       <place id="ID1413786034">
-        <posattr x="-42.000000"
+        <posattr x="11.000000"
                  y="-252.000000"/>
         <fillattr colour="White"
                   pattern=""
@@ -970,7 +1084,7 @@ helpLimit = 3}</layout>
                 anchor.vertical="0"/>
         </marking>
         <type id="ID1413786035">
-          <posattr x="22.500000"
+          <posattr x="74.500000"
                    y="-275.000000"/>
           <fillattr colour="White"
                     pattern="Solid"
@@ -984,7 +1098,7 @@ helpLimit = 3}</layout>
                 version="4.0.1">CUST_TIME</text>
         </type>
         <initmark id="ID1413786036">
-          <posattr x="19.000000"
+          <posattr x="71.000000"
                    y="-228.000000"/>
           <fillattr colour="White"
                     pattern="Solid"
@@ -1290,8 +1404,8 @@ helpLimit = 3}</layout>
         <binding x="7.200000"
                  y="-3.000000"/>
         <cond id="ID1417540441">
-          <posattr x="-398.000000"
-                   y="-66.000000"/>
+          <posattr x="-393.000000"
+                   y="-67.000000"/>
           <fillattr colour="White"
                     pattern="Solid"
                     filled="false"/>
@@ -1734,8 +1848,8 @@ helpLimit = 3}</layout>
         <binding x="7.200000"
                  y="-3.000000"/>
         <cond id="ID1412462463">
-          <posattr x="-588.000000"
-                   y="-367.000000"/>
+          <posattr x="-558.000000"
+                   y="-369.000000"/>
           <fillattr colour="White"
                     pattern="Solid"
                     filled="false"/>
@@ -1745,7 +1859,7 @@ helpLimit = 3}</layout>
           <textattr colour="Black"
                     bold="false"/>
           <text tool="CPN Tools"
-                version="4.0.1">[(#helpLimit c) &gt; 0]</text>
+                version="4.0.1">[(#helpLimit c) &gt; 0 andalso (#afterHelp c) = 2]</text>
         </cond>
         <time id="ID1412462464">
           <posattr x="-520.500000"
@@ -1792,7 +1906,7 @@ helpLimit = 3}</layout>
       </trans>
       <trans id="ID1412473802"
              explicit="false">
-        <posattr x="420.000000"
+        <posattr x="490.000000"
                  y="-187.000000"/>
         <fillattr colour="White"
                   pattern=""
@@ -1808,8 +1922,8 @@ helpLimit = 3}</layout>
         <binding x="7.200000"
                  y="-3.000000"/>
         <cond id="ID1412473803">
-          <posattr x="381.000000"
-                   y="-156.000000"/>
+          <posattr x="475.000000"
+                   y="-148.000000"/>
           <fillattr colour="White"
                     pattern="Solid"
                     filled="false"/>
@@ -1819,10 +1933,10 @@ helpLimit = 3}</layout>
           <textattr colour="Black"
                     bold="false"/>
           <text tool="CPN Tools"
-                version="4.0.1"/>
+                version="4.0.1">[(#afterHelp c) = 1]</text>
         </cond>
         <time id="ID1412473804">
-          <posattr x="464.500000"
+          <posattr x="534.500000"
                    y="-156.000000"/>
           <fillattr colour="White"
                     pattern="Solid"
@@ -1836,7 +1950,7 @@ helpLimit = 3}</layout>
                 version="4.0.1"/>
         </time>
         <code id="ID1412473805">
-          <posattr x="484.500000"
+          <posattr x="554.500000"
                    y="-239.000000"/>
           <fillattr colour="White"
                     pattern="Solid"
@@ -1850,7 +1964,7 @@ helpLimit = 3}</layout>
                 version="4.0.1"/>
         </code>
         <priority id="ID1412473807">
-          <posattr x="352.000000"
+          <posattr x="422.000000"
                    y="-218.000000"/>
           <fillattr colour="White"
                     pattern="Solid"
@@ -1893,7 +2007,7 @@ helpLimit = 3}</layout>
           <textattr colour="Black"
                     bold="false"/>
           <text tool="CPN Tools"
-                version="4.0.1">[(#orderType c) &gt; 0]</text>
+                version="4.0.1">[(#eatType c) = 1]</text>
         </cond>
         <time id="ID1412624888">
           <posattr x="855.000000"
@@ -1956,8 +2070,8 @@ helpLimit = 3}</layout>
         <binding x="7.200000"
                  y="-3.000000"/>
         <cond id="ID1412626179">
-          <posattr x="474.500000"
-                   y="31.000000"/>
+          <posattr x="509.000000"
+                   y="34.000000"/>
           <fillattr colour="White"
                     pattern="Solid"
                     filled="false"/>
@@ -1967,7 +2081,7 @@ helpLimit = 3}</layout>
           <textattr colour="Black"
                     bold="false"/>
           <text tool="CPN Tools"
-                version="4.0.1">[(#orderType c) &gt; 0]</text>
+                version="4.0.1">[(#eatType c) = 2]</text>
         </cond>
         <time id="ID1412626180">
           <posattr x="647.500000"
@@ -2162,8 +2276,8 @@ helpLimit = 3}</layout>
       </trans>
       <trans id="ID1413781662"
              explicit="false">
-        <posattr x="72.528125"
-                 y="-188.609687"/>
+        <posattr x="168.000000"
+                 y="-187.000000"/>
         <fillattr colour="White"
                   pattern=""
                   filled="false"/>
@@ -2178,8 +2292,8 @@ helpLimit = 3}</layout>
         <binding x="7.200000"
                  y="-3.000000"/>
         <cond id="ID1413781663">
-          <posattr x="22.528125"
-                   y="-157.609687"/>
+          <posattr x="118.000000"
+                   y="-156.000000"/>
           <fillattr colour="White"
                     pattern="Solid"
                     filled="false"/>
@@ -2192,8 +2306,8 @@ helpLimit = 3}</layout>
                 version="4.0.1"/>
         </cond>
         <time id="ID1413781664">
-          <posattr x="128.028125"
-                   y="-157.609687"/>
+          <posattr x="223.500000"
+                   y="-156.000000"/>
           <fillattr colour="White"
                     pattern="Solid"
                     filled="false"/>
@@ -2206,8 +2320,8 @@ helpLimit = 3}</layout>
                 version="4.0.1"/>
         </time>
         <code id="ID1413781665">
-          <posattr x="148.028125"
-                   y="-240.609687"/>
+          <posattr x="243.500000"
+                   y="-239.000000"/>
           <fillattr colour="White"
                     pattern="Solid"
                     filled="false"/>
@@ -2220,8 +2334,8 @@ helpLimit = 3}</layout>
                 version="4.0.1"/>
         </code>
         <priority id="ID1413781667">
-          <posattr x="-6.471875"
-                   y="-219.609687"/>
+          <posattr x="89.000000"
+                   y="-218.000000"/>
           <fillattr colour="White"
                     pattern="Solid"
                     filled="false"/>
@@ -2572,7 +2686,7 @@ helpLimit = 3}</layout>
           <textattr colour="Black"
                     bold="false"/>
           <text tool="CPN Tools"
-                version="4.0.1">setOrderType(c)</text>
+                version="4.0.1">setPersonType(c)</text>
         </annot>
       </arc>
       <arc id="ID1412354461"
@@ -2617,7 +2731,7 @@ helpLimit = 3}</layout>
           <textattr colour="Black"
                     bold="false"/>
           <text tool="CPN Tools"
-                version="4.0.1">setOrderType(c)</text>
+                version="4.0.1">setPersonType(c)</text>
         </annot>
       </arc>
       <arc id="ID1412429311"
@@ -2638,8 +2752,8 @@ helpLimit = 3}</layout>
         <transend idref="ID1412401941"/>
         <placeend idref="ID1412405667"/>
         <annot id="ID1414176247">
-          <posattr x="617.500000"
-                   y="137.000000"/>
+          <posattr x="899.500000"
+                   y="144.000000"/>
           <fillattr colour="White"
                     pattern="Solid"
                     filled="false"/>
@@ -2649,7 +2763,7 @@ helpLimit = 3}</layout>
           <textattr colour="Black"
                     bold="false"/>
           <text tool="CPN Tools"
-                version="4.0.1">c@+100</text>
+                version="4.0.1">c@+(if(# orderType c)=1 then inverseGaussianTime(507.07, 0.002) else normalTime(183.21, 8.5))</text>
         </annot>
       </arc>
       <arc id="ID1412486592"
@@ -2709,8 +2823,8 @@ helpLimit = 3}</layout>
                     bold="false"/>
         </bendpoint>
         <annot id="ID1412986667">
-          <posattr x="-726.000000"
-                   y="-211.000000"/>
+          <posattr x="-774.000000"
+                   y="-199.000000"/>
           <fillattr colour="White"
                     pattern="Solid"
                     filled="false"/>
@@ -2720,7 +2834,7 @@ helpLimit = 3}</layout>
           <textattr colour="Black"
                     bold="false"/>
           <text tool="CPN Tools"
-                version="4.0.1">q^^[c]</text>
+                version="4.0.1">q^^[afterhelpCust(c)]</text>
         </annot>
       </arc>
       <arc id="ID1412487530"
@@ -2741,7 +2855,7 @@ helpLimit = 3}</layout>
         <transend idref="ID1412473802"/>
         <placeend idref="ID1412475602"/>
         <annot id="ID1419701891">
-          <posattr x="504.000000"
+          <posattr x="534.000000"
                    y="-176.000000"/>
           <fillattr colour="White"
                     pattern="Solid"
@@ -2837,7 +2951,7 @@ helpLimit = 3}</layout>
         <transend idref="ID1412624886"/>
         <placeend idref="ID1412928100"/>
         <annot id="ID1419701893">
-          <posattr x="827.500000"
+          <posattr x="906.000000"
                    y="42.000000"/>
           <fillattr colour="White"
                     pattern="Solid"
@@ -2848,7 +2962,7 @@ helpLimit = 3}</layout>
           <textattr colour="Black"
                     bold="false"/>
           <text tool="CPN Tools"
-                version="4.0.1">c@+100</text>
+                version="4.0.1">c@+gumbelTime(989.54, 537.06)</text>
         </annot>
       </arc>
       <arc id="ID1412952241"
@@ -2990,7 +3104,7 @@ helpLimit = 3}</layout>
           <textattr colour="Black"
                     bold="false"/>
         </bendpoint>
-        <annot id="ID1419701896">
+        <annot id="ID1419757344">
           <posattr x="186.000000"
                    y="346.000000"/>
           <fillattr colour="White"
@@ -3035,7 +3149,7 @@ helpLimit = 3}</layout>
           <textattr colour="Black"
                     bold="false"/>
         </bendpoint>
-        <annot id="ID1419701897">
+        <annot id="ID1419757345">
           <posattr x="-158.000000"
                    y="346.000000"/>
           <fillattr colour="White"
@@ -3081,8 +3195,8 @@ helpLimit = 3}</layout>
                     bold="false"/>
         </bendpoint>
         <annot id="ID1414176258">
-          <posattr x="-100.000000"
-                   y="249.000000"/>
+          <posattr x="-107.000000"
+                   y="206.000000"/>
           <fillattr colour="White"
                     pattern="Solid"
                     filled="false"/>
@@ -3092,7 +3206,7 @@ helpLimit = 3}</layout>
           <textattr colour="Black"
                     bold="false"/>
           <text tool="CPN Tools"
-                version="4.0.1">c@+30</text>
+                version="4.0.1">c@+inverseGaussianTime(101.0, 0.01)</text>
         </annot>
       </arc>
       <arc id="ID1413512774"
@@ -3170,7 +3284,7 @@ helpLimit = 3}</layout>
           <textattr colour="Black"
                     bold="false"/>
         </bendpoint>
-        <annot id="ID1419701898">
+        <annot id="ID1419757346">
           <posattr x="165.000000"
                    y="126.000000"/>
           <fillattr colour="White"
@@ -3215,7 +3329,7 @@ helpLimit = 3}</layout>
           <textattr colour="Black"
                     bold="false"/>
         </bendpoint>
-        <annot id="ID1419701899">
+        <annot id="ID1419757347">
           <posattr x="-168.000000"
                    y="126.000000"/>
           <fillattr colour="White"
@@ -3261,8 +3375,8 @@ helpLimit = 3}</layout>
                     bold="false"/>
         </bendpoint>
         <annot id="ID1414176262">
-          <posattr x="-99.000000"
-                   y="41.000000"/>
+          <posattr x="-116.000000"
+                   y="-2.000000"/>
           <fillattr colour="White"
                     pattern="Solid"
                     filled="false"/>
@@ -3272,7 +3386,7 @@ helpLimit = 3}</layout>
           <textattr colour="Black"
                     bold="false"/>
           <text tool="CPN Tools"
-                version="4.0.1">c@+30</text>
+                version="4.0.1">c@+inverseGaussianTime(182.91, 0.005)</text>
         </annot>
       </arc>
       <arc id="ID1413559921"
@@ -3294,7 +3408,7 @@ helpLimit = 3}</layout>
         <placeend idref="ID1413543368"/>
         <bendpoint id="ID1413563634"
                    serial="1">
-          <posattr x="126.000000"
+          <posattr x="147.000000"
                    y="30.000000"/>
           <fillattr colour="White"
                     pattern="Solid"
@@ -3306,7 +3420,7 @@ helpLimit = 3}</layout>
                     bold="false"/>
         </bendpoint>
         <annot id="ID1414176263">
-          <posattr x="87.000000"
+          <posattr x="98.000000"
                    y="41.000000"/>
           <fillattr colour="White"
                     pattern="Solid"
@@ -3338,8 +3452,8 @@ helpLimit = 3}</layout>
         <transend idref="ID1412473802"/>
         <placeend idref="ID1412442092"/>
         <annot id="ID1414176264">
-          <posattr x="371.000000"
-                   y="-177.000000"/>
+          <posattr x="434.000000"
+                   y="-176.000000"/>
           <fillattr colour="White"
                     pattern="Solid"
                     filled="false"/>
@@ -3371,7 +3485,7 @@ helpLimit = 3}</layout>
         <placeend idref="ID1412442092"/>
         <bendpoint id="ID1413866526"
                    serial="1">
-          <posattr x="276.000000"
+          <posattr x="359.000000"
                    y="-336.000000"/>
           <fillattr colour="White"
                     pattern="Solid"
@@ -3383,7 +3497,7 @@ helpLimit = 3}</layout>
                     bold="false"/>
         </bendpoint>
         <annot id="ID1414176265">
-          <posattr x="-129.000000"
+          <posattr x="-87.000000"
                    y="-325.000000"/>
           <fillattr colour="White"
                     pattern="Solid"
@@ -3474,7 +3588,7 @@ helpLimit = 3}</layout>
         <placeend idref="ID1413786034"/>
         <bendpoint id="ID1413828041"
                    serial="1">
-          <posattr x="-137.471875"
+          <posattr x="-137.000000"
                    y="-252.000000"/>
           <fillattr colour="White"
                     pattern="Solid"
@@ -3486,8 +3600,8 @@ helpLimit = 3}</layout>
                     bold="false"/>
         </bendpoint>
         <annot id="ID1414176268">
-          <posattr x="-111.000000"
-                   y="-241.000000"/>
+          <posattr x="-110.000000"
+                   y="-280.000000"/>
           <fillattr colour="White"
                     pattern="Solid"
                     filled="false"/>
@@ -3497,7 +3611,7 @@ helpLimit = 3}</layout>
           <textattr colour="Black"
                     bold="false"/>
           <text tool="CPN Tools"
-                version="4.0.1">c@+60</text>
+                version="4.0.1">c@+inverseGaussianTime(119.0, 0.008)</text>
         </annot>
       </arc>
       <arc id="ID1413792604"
@@ -3519,7 +3633,7 @@ helpLimit = 3}</layout>
         <placeend idref="ID1413786034"/>
         <bendpoint id="ID1413832524"
                    serial="1">
-          <posattr x="72.528125"
+          <posattr x="168.000000"
                    y="-252.000000"/>
           <fillattr colour="White"
                     pattern="Solid"
@@ -3531,7 +3645,7 @@ helpLimit = 3}</layout>
                     bold="false"/>
         </bendpoint>
         <annot id="ID1414176269">
-          <posattr x="31.000000"
+          <posattr x="104.000000"
                    y="-241.000000"/>
           <fillattr colour="White"
                     pattern="Solid"
@@ -3564,8 +3678,8 @@ helpLimit = 3}</layout>
         <placeend idref="ID1413783848"/>
         <bendpoint id="ID1413819111"
                    serial="1">
-          <posattr x="72.528125"
-                   y="-105.609687"/>
+          <posattr x="168.000000"
+                   y="-105.000000"/>
           <fillattr colour="White"
                     pattern="Solid"
                     filled="false"/>
@@ -3575,7 +3689,7 @@ helpLimit = 3}</layout>
           <textattr colour="Black"
                     bold="false"/>
         </bendpoint>
-        <annot id="ID1419701900">
+        <annot id="ID1419757348">
           <posattr x="91.000000"
                    y="-137.000000"/>
           <fillattr colour="White"
@@ -3609,8 +3723,8 @@ helpLimit = 3}</layout>
         <placeend idref="ID1413783848"/>
         <bendpoint id="ID1413823570"
                    serial="1">
-          <posattr x="-137.471875"
-                   y="-105.609687"/>
+          <posattr x="-137.000000"
+                   y="-105.000000"/>
           <fillattr colour="White"
                     pattern="Solid"
                     filled="false"/>
@@ -3620,7 +3734,7 @@ helpLimit = 3}</layout>
           <textattr colour="Black"
                     bold="false"/>
         </bendpoint>
-        <annot id="ID1419701901">
+        <annot id="ID1419757349">
           <posattr x="-119.000000"
                    y="-136.000000"/>
           <fillattr colour="White"
@@ -3653,8 +3767,8 @@ helpLimit = 3}</layout>
         <transend idref="ID1413781662"/>
         <placeend idref="ID1412442092"/>
         <annot id="ID1414176272">
-          <posattr x="163.500000"
-                   y="-178.000000"/>
+          <posattr x="253.000000"
+                   y="-177.000000"/>
           <fillattr colour="White"
                     pattern="Solid"
                     filled="false"/>
@@ -3743,8 +3857,8 @@ helpLimit = 3}</layout>
                     bold="false"/>
         </bendpoint>
         <annot id="ID1414176900">
-          <posattr x="-809.500000"
-                   y="255.000000"/>
+          <posattr x="-929.500000"
+                   y="250.000000"/>
           <fillattr colour="White"
                     pattern="Solid"
                     filled="false"/>
@@ -3754,7 +3868,7 @@ helpLimit = 3}</layout>
           <textattr colour="Black"
                     bold="false"/>
           <text tool="CPN Tools"
-                version="4.0.1">nId+1@+60</text>
+                version="4.0.1">nId+1@+expTime(94.0)</text>
         </annot>
       </arc>
       <arc id="ID1414177303"
@@ -4668,16 +4782,16 @@ helpLimit = 3}</layout>
       </option>
     </options>
     <binders>
-      <cpnbinder id="ID1419701509"
-                 x="270"
-                 y="19"
-                 width="1267"
-                 height="793">
+      <cpnbinder id="ID1419770704"
+                 x="274"
+                 y="10"
+                 width="1280"
+                 height="806">
         <sheets>
           <cpnsheet id="ID2215"
-                    panx="134.005575"
-                    pany="12.646813"
-                    zoom="1.000000"
+                    panx="97.604460"
+                    pany="3.317450"
+                    zoom="0.800000"
                     instance="ID2149">
             <zorder>
               <position value="0"/>
@@ -4773,6 +4887,7 @@ helpLimit = 3}</layout>
           <IndexNode expanded="false"/>
           <IndexNode expanded="false"/>
         </IndexNode>
+        <IndexNode expanded="false"/>
         <IndexNode expanded="true"/>
         <IndexNode expanded="true"/>
         <IndexNode expanded="true"/>
@@ -4783,7 +4898,14 @@ helpLimit = 3}</layout>
         <IndexNode expanded="true"/>
         <IndexNode expanded="true"/>
         <IndexNode expanded="true"/>
-        <IndexNode expanded="true"/>
+        <IndexNode expanded="false"/>
+        <IndexNode expanded="false"/>
+        <IndexNode expanded="false"/>
+        <IndexNode expanded="false"/>
+        <IndexNode expanded="false"/>
+        <IndexNode expanded="false"/>
+        <IndexNode expanded="false"/>
+        <IndexNode expanded="false"/>
         <IndexNode expanded="false"/>
         <IndexNode expanded="false"/>
         <IndexNode expanded="false"/>
